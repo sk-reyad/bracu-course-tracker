@@ -264,20 +264,16 @@ function resolveCourseCode(inputValue) {
 }
 
 function resolveFacultyId(inputValue) {
-  const text = String(inputValue || "")
-    .toLowerCase()
-    .trim();
+  const text = String(inputValue || "").trim();
   if (!text) return "";
-  const found = state.faculties.find(
-    (faculty) =>
-      faculty.id === inputValue ||
-      (faculty.initial || "").toLowerCase() ===
-        optionText(inputValue).toLowerCase() ||
-      `${faculty.initial || ""} ${faculty.name || ""} ${faculty.email || ""}`
-        .toLowerCase()
-        .includes(text),
-  );
-  return found?.id || "";
+  const key = text.toUpperCase().replace(/\s+/g, "");
+  const matches = state.faculties.filter(faculty => {
+    const initial = String(faculty.initial || "").trim();
+    if (text.includes("—"))
+      return text === `${initial || "---"} — ${faculty.name || "Unnamed"}`;
+    return initial.toUpperCase().replace(/\s+/g, "") === key;
+  });
+  return matches.length === 1 ? matches[0].id : "";
 }
 
 function getFacultiesAlphabetically() {
@@ -380,7 +376,7 @@ function renderSemesters() {
         if (!isAttemptCounted(state, attempt) && attempt.status === "completed")
           return sum;
         const course = courseByCode(state, attempt.code);
-        return sum + Number(attempt.creditsOverride || course?.credits || 0);
+        return sum + Number(attempt.creditsOverride ?? course?.credits ?? 0);
       }, 0);
       const semesterSelection = BracuProfile.parseSemesterName(semester.name);
       const titleBlock = isEditing
@@ -499,7 +495,7 @@ function renderAttemptCard(semester, attempt, isEditing = false) {
   const rawPoint = attemptGradePoint(state, attempt);
   const point = counted ? rawPoint : null;
   const originalCreditValue = Number(
-    attempt.creditsOverride || course.credits || 0,
+    attempt.creditsOverride ?? course.credits ?? 0,
   );
   const creditValue = notTaken
     ? originalCreditValue
@@ -1126,7 +1122,7 @@ function renderReport() {
               );
               const displayCredits =
                 counted || attempt.status !== "completed"
-                  ? attempt.creditsOverride || course.credits || 0
+                  ? attempt.creditsOverride ?? course.credits ?? 0
                   : 0;
               const displayGrade = counted
                 ? escapeHtml(attempt.grade || "")
@@ -1183,7 +1179,7 @@ function renderReport() {
         credits: 0,
       };
       const tag = getReportAttemptTag(state, attempt, bestIds, attemptsByCode);
-      return `<tr><td>${reportCell(`${formatCode(course.code)}${tag}`)}</td><td>${reportCell(escapeHtml(course.title))}</td><td>${reportCell(attempt.creditsOverride || course.credits || 0)}</td></tr>`;
+      return `<tr><td>${reportCell(`${formatCode(course.code)}${tag}`)}</td><td>${reportCell(escapeHtml(course.title))}</td><td>${reportCell(attempt.creditsOverride ?? course.credits ?? 0)}</td></tr>`;
     })
     .join("");
 
@@ -1253,6 +1249,9 @@ function validateFacultyDraft(draft, { excludeId = "" } = {}) {
         .toUpperCase()
         .replace(/\s+/g, "") === initial,
   );
+  if (email && state.faculties.some(f => f.id !== excludeId &&
+    String(f.email || "").trim().toLowerCase() === email.toLowerCase()))
+    return { error: "Faculty email already exists" };
   if (duplicate) return { error: "Faculty initial already exists" };
   return { value: { name, initial, email, department } };
 }
@@ -1911,16 +1910,17 @@ function bindEvents() {
   $("#quickAddForm").addEventListener("submit", (event) => {
     event.preventDefault();
     const status = $("#quickStatus").value;
+    const input = $("#quickFacultySearch").value.trim();
+    const facultyId = status === "planned" ? "" : resolveFacultyId(input);
+    if (status !== "planned" && input && !facultyId)
+      return showToast("Select a matching faculty or clear the field");
     addAttempt({
       semesterId: $("#quickSemester").value,
       code: resolveCourseCode($("#quickCourseSearch").value),
       status,
       repeatType: $("#quickRepeatType").value,
       grade: status === "completed" ? $("#quickGrade").value : "",
-      facultyId:
-        status === "planned"
-          ? ""
-          : resolveFacultyId($("#quickFacultySearch").value),
+      facultyId,
     });
     $("#quickCourseSearch").value = "";
     $("#quickFacultySearch").value = "";
@@ -2126,9 +2126,12 @@ function bindEvents() {
       );
       if (!removedFaculty) return showToast("Faculty not found");
       const facultyLabel = removedFaculty.name || removedFaculty.initial;
+      if (state.semesters.some(semester =>
+        semester.courses?.some(attempt => attempt.facultyId === removedFaculty.id)))
+        return showToast("This faculty is linked to a semester. Reassign before deleting.");
       if (
         !confirm(
-          `Delete ${facultyLabel}? Faculty assignments will be cleared from linked course attempts.`,
+          `Delete ${facultyLabel}? This faculty is not linked to any course attempts.`,
         )
       )
         return;
@@ -2136,12 +2139,6 @@ function bindEvents() {
         BracuCatalog.markCatalogDeleted(state, "faculty", removedFaculty);
       state.faculties = state.faculties.filter(
         (item) => item.id !== target.dataset.facultyId,
-      );
-      state.semesters.forEach((semester) =>
-        semester.courses?.forEach((attempt) => {
-          if (attempt.facultyId === target.dataset.facultyId)
-            attempt.facultyId = "";
-        }),
       );
       editingFacultyId = null;
       facultyEditDraftState = null;

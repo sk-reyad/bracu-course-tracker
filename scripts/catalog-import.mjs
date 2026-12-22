@@ -48,6 +48,19 @@ function cleanText(value) {
   return String(value || "").trim().replace(/\s+/g, " ");
 }
 
+const reviewedTitles = new Map(DEGREE_PLAN_COURSES
+  .filter(row => ["CSE320", "CSE341", "CSE360", "CSE400", "CSE461"].includes(row.code))
+  .map(row => [row.code, row.title]));
+
+function includedUnit(unit) {
+  return !["SOP", "PHR"].includes(normalizeDepartmentId(unit?.shortForm))
+    && !/^(?:school|department) of pharmacy$/i.test(cleanText(unit?.unit || unit?.name));
+}
+
+function includedCourse(row) {
+  return includedUnit(row) && !/^PHR\d/.test(normalizeCourseCode(row?.code));
+}
+
 function sourcePriority(row) {
   return normalizeDepartmentId(row.shortForm) === "GENED" ? 1 : 0;
 }
@@ -56,7 +69,7 @@ export function deduplicateCourseRows(rows) {
   const grouped = new Map();
   for (const raw of Array.isArray(rows) ? rows : []) {
     const code = normalizeCourseCode(raw?.code);
-    if (!code) continue;
+    if (!code || !includedCourse(raw)) continue;
     const row = {
       ...raw,
       code,
@@ -88,7 +101,7 @@ export function deduplicateCourseRows(rows) {
       ];
       return {
         code,
-        title: primary.title,
+        title: reviewedTitles.get(code) || primary.title,
         department: primary.shortForm,
         sourceCategory: primary.category,
         sourceUnits,
@@ -116,7 +129,7 @@ function normalizeUnits(units) {
   const byId = new Map();
   for (const unit of Array.isArray(units) ? units : []) {
     const id = normalizeDepartmentId(unit?.shortForm);
-    if (!id || byId.has(id)) continue;
+    if (!id || !includedUnit(unit) || byId.has(id)) continue;
     byId.set(id, {
       id,
       name: CANONICAL_DEPARTMENT_NAMES[id] || cleanText(unit.unit || unit.name),
@@ -134,11 +147,13 @@ export function buildCatalogSeed({
   alternativeCodes = [],
 } = {}) {
   const normalizedUnits = normalizeUnits(units);
-  const workbookRows = Array.isArray(rows) ? rows : [];
+  const workbookRows = Array.isArray(rows) ? rows.filter(includedCourse) : [];
   const supplements = Array.isArray(supplementalCourses)
-    ? supplementalCourses
+    ? supplementalCourses.filter(includedCourse)
     : [];
   const courses = deduplicateCourseRows([...workbookRows, ...supplements]);
+  if (!normalizedUnits.length || !courses.length)
+    throw new Error("No in-scope catalog entries to import.");
   const curriculumByCode = Object.fromEntries(
     Object.entries(curriculum || {}).map(([code, value]) => [
       normalizeCourseCode(code),

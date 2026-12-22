@@ -160,7 +160,7 @@ test('catalog listing selects and returns public fields only', async () => {
       return {
         select(columns) {
           calls.push([table, columns]);
-          return { async order() { return { data: rows[table], error: null }; } };
+          return { order: () => ({ range: async () => ({ data: rows[table], count: rows[table].length, error: null }) }) };
         }
       };
     }

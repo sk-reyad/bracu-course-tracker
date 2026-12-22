@@ -74,7 +74,7 @@ function calculateGpaForAttempts(state, attempts) {
 
   attempts.forEach((attempt) => {
     const course = courseByCode(state, attempt.code);
-    const credits = Number(attempt.creditsOverride || course?.credits || 0);
+    const credits = Number(attempt.creditsOverride ?? course?.credits ?? 0);
     const point = attemptGradePoint(state, attempt);
     if (credits > 0 && point !== null && point !== undefined) {
       totalCredits += credits;
@@ -134,15 +134,15 @@ function calculateSummary(state) {
 
   const completedCredits = counted.reduce((sum, attempt) => {
     const course = courseByCode(state, attempt.code);
-    return sum + Number(attempt.creditsOverride || course?.credits || 0);
+    return sum + Number(attempt.creditsOverride ?? course?.credits ?? 0);
   }, 0);
   const currentCredits = currentAttempts.reduce((sum, attempt) => {
     const course = courseByCode(state, attempt.code);
-    return sum + Number(attempt.creditsOverride || course?.credits || 0);
+    return sum + Number(attempt.creditsOverride ?? course?.credits ?? 0);
   }, 0);
   const plannedCredits = plannedAttempts.reduce((sum, attempt) => {
     const course = courseByCode(state, attempt.code);
-    return sum + Number(attempt.creditsOverride || course?.credits || 0);
+    return sum + Number(attempt.creditsOverride ?? course?.credits ?? 0);
   }, 0);
   const remainingCredits = Math.max(
     DEFAULT_DATA.program.requiredCredits - completedCredits,

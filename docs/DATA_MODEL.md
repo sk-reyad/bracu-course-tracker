@@ -115,7 +115,9 @@ Shared additions ALM (ESS) and PSD (MPS) are recorded in [the additive faculty s
 - js/degree-plan-data.js owns current requirement definitions and supplemental membership; js/data.js holds bundled reference/sample records.
 - scripts/catalog-source-config.mjs combines curriculum classification, PDF supplements, alternatives and degree-plan data.
 - scripts/catalog-workbook-reader.mjs expects external workbook sheets/ranges; scripts/catalog-import.mjs generates SQL. Source workbook availability is not guaranteed by checkout.
-- Runtime catalog.js merges global records with personal state; shared deletion stops distribution, not personal history deletion.
+- Runtime catalog.js merges shared records at boot. New authenticated defaults carry catalogOrigin=bundled and a catalogKey; a matching unmodified row can refresh from Central. Untagged legacy data is not assumed to be Central. On credit changes, known prior values are pinned to attempts without an override. This is not a full historical snapshot.
+- Student and admin readers request ordered pages of up to 500 with exact counts. SOP/PHR entries are excluded from shared results, not deleted from personal history. See [review scope](catalog-phase-01/REVIEW_DECISIONS.md).
+- Backup file validation rejects duplicate normalized course codes and repeated faculty IDs. Distinct IDs sharing an initial survive migration. This does not resolve ambiguous data already stored in legacy cloud trackers.
 - 020 allows unknown/null credits and parenthesized code suffixes, adds curriculum/search_only visibility.
 - 023 grants SELECT(visibility); 024 adds alternative; 025 canonicalizes MNS→MPS and GED/SGE→GENED without editing tracker JSON.
 - Avoid inferring prerequisite referential integrity from array columns; inspect RPC validation and compatibility helpers.

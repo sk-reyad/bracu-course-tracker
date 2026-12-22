@@ -51,11 +51,15 @@
       const selected = entries.find(a => a.status === "planned" || a.status === "selected");
       const attempt = bestPassed || current || selected || numeric[0] || entries.at(-1);
       const course = byKey.get(attempt?.code) || byKey.get(data.normalize(def.code)) || byKey.get(key) || def;
-      const zeroCredit = ["ENG091","MAT092"].includes(key) || course.category === "non-credit" || Number(course.credits) === 0;
-      const credits = zeroCredit ? 0 : Math.max(0,number(attempt?.creditsOverride ?? course.credits ?? def.credits) ?? 0);
+      const creditsFor = entry => {
+        if (["ENG091","MAT092"].includes(key)) return 0;
+        const fallback = course.category === "non-credit" ? 0 : course.credits ?? def.credits;
+        return Math.max(0, number(entry?.creditsOverride ?? fallback) ?? 0);
+      };
+      const credits = creditsFor(attempt);
       const status = bestPassed ? "completed" : current ? "current" : selected ? "selected" : attempt?.status === "omitted" ? "omitted" : attempt ? "failed" : "not-started";
       const gpaAttempt = numeric[0];
-      const gpaCredits = zeroCredit ? 0 : Math.max(0,number(gpaAttempt?.creditsOverride ?? course.credits ?? def.credits) ?? 0);
+      const gpaCredits = creditsFor(gpaAttempt);
       const row = {key,code:attempt?.code || def.code,title:course.title || def.title || key,department:course.department || "",category:course.category || "",credits,status,completed:status === "completed",grade:["completed","failed"].includes(status)?attempt?.grade || "—":"—",gp:status === "completed" || status === "failed"?gradePoint(attempt || {}):null,order:passed.length?Math.min(...passed.map(a=>a.order)):attempt?.order ?? Infinity,attemptId:attempt?.id || null,allocated:false,gpaAtoms:gpaAttempt && gpaCredits>0?[{point:gradePoint(gpaAttempt),credits:gpaCredits}]:[]};
       records.set(key,row);
       return row;

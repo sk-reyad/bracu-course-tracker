@@ -39,6 +39,7 @@ All filenames below are relative to tests/.
 | security.test.js | CSP, policy/grant/RPC boundaries, safe errors and related negative paths |
 | password-policy.test.js | Shared/function password rules and parity |
 | catalog.test.js | Normalization, visibility, merging and admin catalog behavior |
+| catalog-review.test.js | Reviewed CSE fields, Pharmacy exclusions, paged reads, identity collisions and historical credits |
 | catalog-import.test.js | Pure importer/deduplication/classification/SQL generation |
 | faculty-data.test.js | Faculty reference/migration behavior |
 | degree-plan.test.js | Requirements, allocations, alternatives, variants and escaped rendering |

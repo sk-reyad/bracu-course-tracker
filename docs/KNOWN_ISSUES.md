@@ -72,6 +72,10 @@ Workaround: Verify hosted middleware and recovery exemptions separately.
 
 Resolution condition: Keep this distinction explicit while both mechanisms remain; change only with a scoped requirement.
 
+## KI-005 — Legacy catalog reconciliation is pending
+
+Status: Open. [Catalog review](catalog-phase-01/REVIEW_DECISIONS.md) distinguishes updated local defaults from hosted data. The existing tracker can retain untagged copies; boot refresh cannot safely infer ownership, and a paged shared catalog is not a larger personal backup allowance. Backup imports still have size/collection limits. Existing cloud course rows are still consolidated by normalized code. Compare authorized exports before any migration; never discard a personal row on name or code alone. Full snapshots, archive and per-record review remain pending.
+
 ## Resolved documentation drift
 
 - The existing SETUP.md listed only early migrations and contained project/account-specific instructions. Replaced with placeholders, full-chain guidance and separate bootstrap/release responsibilities.

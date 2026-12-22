@@ -15,9 +15,9 @@
       var fixedSections=[
         {id:"school-core",title:"School Core",subtitle:"All listed courses must be completed",required:12,courses:[course("MAT120","MATH II: Integral Calculus and Differential Equations"),course("MAT215","MATH III: Complex Variables and Laplace Transformations"),course("MAT216","MATH IV: Linear Algebra and Fourier Analysis"),course("PHY112","Principles of Physics II")]},
         {id:"program-core",title:"Program Core",subtitle:"All listed courses must be completed",required:48,courses:[course("CSE110","Programming Language I"),course("CSE111","Programming Language II"),course("CSE220","Data Structures"),course("CSE221","Algorithms"),course("CSE230","Discrete Mathematics"),course("CSE260","Digital Logic Design"),course("CSE321","Operating Systems"),course("CSE330","Numerical Methods"),course("CSE331","Automata and Computability"),course("CSE340","Computer Architecture"),course("CSE370","Database Systems"),course("CSE420","Compiler Design"),course("CSE421","Computer Networks"),course("CSE422","Artificial Intelligence"),course("CSE423","Computer Graphics"),course("CSE470","Software Engineering")]},
-        {id:"project",title:"Project / Internship / Thesis",subtitle:"All listed courses must be completed",required:4,courses:[course("CSE400","Final-Year Project / Internship / Thesis",4)]}
+        {id:"project",title:"Project / Internship / Thesis",subtitle:"All listed courses must be completed",required:4,courses:[course("CSE400","Final Year Design Project",4)]}
       ];
-      var cseElectives=[course("CSE250","Circuits and Electronics"),course("CSE251","Electronic Devices and Circuits"),course("CSE310","Object Oriented Programming"),course("CSE320","Data Communication"),course("CSE341","Microprocessor"),course("CSE342","Computer Systems Engineering"),course("CSE350","Digital Electronics and Pulse Techniques"),course("CSE360","Computer Interface"),course("CSE390","Technical Communication"),course("CSE391","Programming for the Internet"),course("CSE392","Signals and Systems"),course("CSE410","Advance Programming In UNIX"),course("CSE419","Programming Languages"),course("CSE424","Pattern Recognition"),course("CSE425","Neural Networks"),course("CSE426","Basic Graph Theory"),course("CSE427","Machine Learning"),course("CSE428","Image Processing"),course("CSE429","Basic Multimedia Theory"),course("CSE430","Digital Signal Processing"),course("CSE431","Natural Language Processing"),course("CSE432","Speech Recognition and Synthesis"),course("CSE460","VLSI Design"),course("CSE461","Digital System Design"),course("CSE462","Fault Tolerant Systems"),course("CSE471","System Analysis and Design"),course("CSE472","Human Computer Interface"),course("CSE473","Decision Support System"),course("CSE474","Simulation and Modeling"),course("CSE490","Special Topics"),course("CSE491","Independent Study"),course("CSE490A","Gamification: Engineering User Engagement"),course("CSE490B","Introduction to Cybersecurity"),course("CSE490D","Introduction to Football Data and Analytics"),course("CSE490E","Information and Coding Theory"),course("CSE490F","Biomedical Signal and Image Analysis")];
+      var cseElectives=[course("CSE250","Circuits and Electronics"),course("CSE251","Electronic Devices and Circuits"),course("CSE310","Object Oriented Programming"),course("CSE320","Data Communications"),course("CSE341","Microprocessors"),course("CSE342","Computer Systems Engineering"),course("CSE350","Digital Electronics and Pulse Techniques"),course("CSE360","Computer Interfacing"),course("CSE390","Technical Communication"),course("CSE391","Programming for the Internet"),course("CSE392","Signals and Systems"),course("CSE410","Advance Programming In UNIX"),course("CSE419","Programming Languages"),course("CSE424","Pattern Recognition"),course("CSE425","Neural Networks"),course("CSE426","Basic Graph Theory"),course("CSE427","Machine Learning"),course("CSE428","Image Processing"),course("CSE429","Basic Multimedia Theory"),course("CSE430","Digital Signal Processing"),course("CSE431","Natural Language Processing"),course("CSE432","Speech Recognition and Synthesis"),course("CSE460","VLSI Design"),course("CSE461","Introduction to Robotics"),course("CSE462","Fault Tolerant Systems"),course("CSE471","System Analysis and Design"),course("CSE472","Human Computer Interface"),course("CSE473","Decision Support System"),course("CSE474","Simulation and Modeling"),course("CSE490","Special Topics"),course("CSE491","Independent Study"),course("CSE490A","Gamification: Engineering User Engagement"),course("CSE490B","Introduction to Cybersecurity"),course("CSE490D","Introduction to Football Data and Analytics"),course("CSE490E","Information and Coding Theory"),course("CSE490F","Biomedical Signal and Image Analysis")];
 
   const streamCategories = ["stream-1-writing", "stream-2-math-and-natural-sciences", "stream-3-arts-and-humanities", "stream-4-social-sciences", "stream-5-communities-seeking-transformation"];
   const aliases = { ANT202: "SOC201", "SOC201/ANT202": "SOC201" };
@@ -34,6 +34,11 @@
     if (/^(MAT|PHY|STA|CHE)/.test(code)) return "MPS";
     return "GENED";
   }
+  // Requirements explicitly reviewed against the CSE undergraduate listing.
+  const hard = {
+    CSE220: ["CSE111", "CSE230"], CSE321: ["CSE221", "CSE340"],
+    CSE423: ["CSE221", "CSE330", "MAT216"], CSE471: ["CSE470"],
+  };
   function catalogCourses() {
     const courses = [];
     const add = (row, category) => {
@@ -41,7 +46,9 @@
       codes.forEach(code => courses.push({
         ...row, code, category, department: department(code), visibility: "curriculum",
         roadmapLevel: null, roadmapOrder: null, isRoadmapSlot: false,
-        hardPrerequisites: [], softPrerequisites: [], sourceNote: "Approved CS degree plan"
+        hardPrerequisites: [...(hard[code] || [])],
+        softPrerequisites: code === "CSE427" ? ["CSE422"] : [],
+        sourceNote: "Approved CS degree plan"
       }));
     };
     streamData.forEach((stream, i) => [...stream.requiredCourses, ...stream.choices].forEach(row => add(row, streamCategories[i])));

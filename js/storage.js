@@ -131,6 +131,9 @@
         );
         if (duplicate)
           return { faculties: unchanged, error: "Faculty initial already exists" };
+        if (email && currentFaculties.some(f => f.id !== facultyId &&
+          String(f.email || "").trim().toLowerCase() === email.toLowerCase()))
+          return { faculties: unchanged, error: "Faculty email already exists" };
 
         return {
           faculties: currentFaculties.map((faculty) =>
@@ -222,6 +225,14 @@
 
       function createFreshAuthenticatedState(profile = {}) {
         const fresh = createInitialState();
+        // Only newly provisioned rows have known origin. Never infer it from an old name/code.
+        for (const [rows, key] of [[fresh.departments, "id"], [fresh.faculties, "initial"], [fresh.courses, "code"]]) {
+          for (const item of rows) {
+            if (!item[key]) continue;
+            item.catalogOrigin = "bundled";
+            item.catalogKey = item[key];
+          }
+        }
         fresh.profile = { ...fresh.profile, ...profileFromAuth(profile) };
         fresh.semesters = [];
         return fresh;
@@ -259,15 +270,24 @@
             );
           }
         };
-        (input.courses || []).forEach((course, index) =>
-          assertIdentifier(course?.code, `course ${index + 1}`),
-        );
+        const courseCodes = new Set();
+        (input.courses || []).forEach((course, index) => {
+          assertIdentifier(course?.code, `course ${index + 1}`);
+          const code = normalize(course?.code);
+          if (code && courseCodes.has(code))
+            throw new Error("Backup contains a duplicate course code. Review before restoring.");
+          courseCodes.add(code);
+        });
         (input.departments || []).forEach((department, index) =>
           assertIdentifier(department?.id, `department ${index + 1}`),
         );
-        (input.faculties || []).forEach((faculty, index) =>
-          assertIdentifier(faculty?.id, `faculty ${index + 1}`),
-        );
+        const facultyIds = new Set();
+        (input.faculties || []).forEach((faculty, index) => {
+          assertIdentifier(faculty?.id, `faculty ${index + 1}`);
+          if (faculty?.id && facultyIds.has(faculty.id))
+            throw new Error("Backup contains a duplicate faculty ID. Review before restoring.");
+          facultyIds.add(faculty?.id);
+        });
         (input.semesters || []).forEach((semester, semesterIndex) => {
           assertIdentifier(semester?.id, `semester ${semesterIndex + 1}`);
           if (
@@ -361,7 +381,8 @@
             if (Object.prototype.hasOwnProperty.call(course, "title"))
               normalized.title = course.title || course.code;
             if (Object.prototype.hasOwnProperty.call(course, "credits"))
-              normalized.credits = Number(course.credits ?? 3);
+              normalized.credits = course.credits === null && course.catalogOrigin === "global"
+                ? null : Number(course.credits ?? 3);
             if (Object.prototype.hasOwnProperty.call(course, "hardPrerequisites"))
               normalized.hardPrerequisites = (course.hardPrerequisites || [])
                 .map(normalize)
@@ -440,12 +461,7 @@
           ...faculty,
           department: canonicalDepartment(faculty?.department || "CSE"),
         }));
-        state.faculties = [...new Map(
-          state.faculties.map((faculty) => [
-            String(faculty.initial || "").trim().toUpperCase().replace(/\s+/g, ""),
-            faculty,
-          ]),
-        ).values()];
+        // Two different IDs can share a legacy initial. Attempts point to IDs.
         if (previousFacultyCatalogVersion < currentFacultyCatalogVersion) {
           const existingInitials = new Set(
             state.faculties

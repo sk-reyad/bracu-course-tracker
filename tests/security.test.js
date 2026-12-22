@@ -321,7 +321,21 @@ test('migration 019 seeds every canonical global catalog item without overwritin
   const valuesBlock = (rows) => rows
     .map((row, index) => `  (${row.join(', ')})${index === rows.length - 1 ? '' : ','}`)
     .join('\n');
-  const realCourses = DEFAULT_DATA.courses.filter((item) => !item.isRoadmapSlot);
+  // Check the exact historical seed, including the fields superseded by the CSE review.
+  const atSeed = {
+    CSE320: { title: 'Data Communication' },
+    CSE341: { title: 'Microprocessor' },
+    CSE360: { title: 'Computer Interface' },
+    CSE400: { title: 'Final-Year Project / Internship / Thesis' },
+    CSE461: { title: 'Digital System Design' },
+    CSE220: { hardPrerequisites: ['CSE111'] },
+    CSE321: { hardPrerequisites: ['CSE221'], softPrerequisites: ['CSE340'] },
+    CSE423: { hardPrerequisites: ['MAT216'] },
+    CSE427: { softPrerequisites: [] },
+    CSE471: { hardPrerequisites: ['CSE370'] },
+  };
+  const realCourses = DEFAULT_DATA.courses.filter(item => !item.isRoadmapSlot)
+    .map(item => ({ ...item, ...atSeed[item.code] }));
   // Migration 019 is immutable and predates the canonical department rename.
   // Migration 025 moves these legacy seed identities forward in production.
   const legacyDepartment = (value) => ({ MPS: 'MNS', GENED: 'GED' })[value] || value;

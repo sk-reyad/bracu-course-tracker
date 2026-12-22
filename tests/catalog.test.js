@@ -572,9 +572,9 @@ test('fetchGlobalCatalog reads only public catalog columns', async () => {
   };
   const client = {
     from(table) {
-      return { select: async (columns) => {
+      return { select: (columns) => {
         calls.push([table, columns]);
-        return { data: rows[table], error: null };
+        return { order: () => ({ range: async () => ({ data: rows[table], count: rows[table].length, error: null }) }) };
       } };
     },
   };

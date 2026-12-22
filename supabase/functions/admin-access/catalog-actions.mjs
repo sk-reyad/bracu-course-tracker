@@ -120,6 +120,11 @@ export function normalizeCatalogPayload(payload) {
   const kind = String(payload?.kind || '').trim().toLowerCase();
   if (!Object.hasOwn(KIND_CONFIG, kind)) throw new Error('Choose a valid catalog item type.');
 
+  const unit = compactUpper(kind === 'department' ? payload.id : payload.department);
+  if (['SOP', 'PHR'].includes(unit) || (kind === 'course' && /^PHR\d/.test(compactUpper(payload.code)))) {
+    throw new Error('Pharmacy is outside the shared catalog.');
+  }
+
   if (kind === 'department') {
     const input = pickAllowed(payload, ['id', 'name', 'color']);
     const color = String(input.color || 'gray').trim().toLowerCase();
@@ -176,10 +181,34 @@ export function normalizeCatalogPayload(payload) {
   };
 }
 
+async function readCatalogPages(client, table, columns, key) {
+  const rows = [];
+  const seen = new Set();
+  let expected;
+  do {
+    const { data, count, error } = await client.from(table)
+      .select(columns, { count: "exact" })
+      .order(key, { ascending: true })
+      .range(rows.length, rows.length + 499);
+    if (error || !Array.isArray(data) || !Number.isSafeInteger(count) ||
+        (expected !== undefined && expected !== count) ||
+        (!data.length && rows.length < count) || rows.length + data.length > count)
+      throw new Error("Could not load the global catalog.");
+    expected = count;
+    for (const row of data) {
+      if (!row[key] || seen.has(row[key])) throw new Error("Could not load the global catalog.");
+      seen.add(row[key]);
+      rows.push(row);
+    }
+  } while (rows.length < expected);
+  return rows.filter(row =>
+    !["SOP", "PHR"].includes(key === "id" ? row.id : row.department) &&
+    !(key === "code" && /^PHR\d/.test(row.code)));
+}
+
 export async function listCatalog({ admin }) {
   const outputs = await Promise.all(Object.entries(KIND_CONFIG).map(async ([kind, config]) => {
-    const { data, error } = await admin.from(config.table).select(config.fields).order(config.key, { ascending: true });
-    if (error) throw new Error('Could not load the global catalog.');
+    const data = await readCatalogPages(admin, config.table, config.fields, config.key);
     return [
       kind === 'faculty' ? 'faculties' : `${kind}s`,
       Array.isArray(data) ? data.map(item => publicItem(kind, item)) : []

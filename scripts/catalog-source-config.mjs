@@ -228,7 +228,6 @@ export const DEPARTMENT_COLORS = Object.freeze({
   MIC: "blue",
   BBS: "amber",
   SOL: "violet",
-  SOP: "green",
   SGE: "blue",
   GENED: "blue",
 });

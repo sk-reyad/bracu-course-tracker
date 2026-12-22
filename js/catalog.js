@@ -421,6 +421,14 @@
 
     function mergeGlobalCatalog(state, catalog = {}) {
       if (!state || typeof state !== "object") return state;
+      const attemptsByCode = new Map();
+      for (const semester of state.semesters || []) {
+        for (const attempt of semester.courses || []) {
+          const code = normalizeCatalogKey("course", attempt);
+          if (!attemptsByCode.has(code)) attemptsByCode.set(code, []);
+          attemptsByCode.get(code).push(attempt);
+        }
+      }
       if (!state.settings || typeof state.settings !== "object") state.settings = {};
       // Curriculum courses are shared reference data. Older account snapshots could
       // permanently hide one with a per-user tombstone, producing different course
@@ -461,6 +469,7 @@
             item?.catalogOrigin === "global" &&
             item?.catalogOverridden !== true &&
             collection === "courses" &&
+            !attemptsByCode.has(key) &&
             searchOnlyCourseKeys.has(key)
           ) {
             return false;
@@ -491,7 +500,7 @@
               existing.catalogVisibility = "alternative";
             }
             if (
-              existing?.catalogOrigin === "global" &&
+              ["global", "bundled"].includes(existing?.catalogOrigin) &&
               existing?.catalogOverridden !== true &&
               normalizeCatalogKey(collection, existing.catalogKey || existing) === key
             ) {
@@ -499,8 +508,17 @@
                 collection === "faculties" && existing.id
                   ? { id: existing.id }
                   : {};
+              const next = normalizeServerRow(collection, row);
+              if (collection === "courses") {
+                if (next.credits == null) next.credits = existing.credits;
+                if (existing.credits != null && existing.credits !== next.credits) {
+                  for (const attempt of attemptsByCode.get(key) || []) {
+                    attempt.creditsOverride ??= existing.credits;
+                  }
+                }
+              }
               state[collection][existingIndex] = {
-                ...normalizeServerRow(collection, row),
+                ...next,
                 ...localIdentity,
                 [field]: key,
                 catalogOrigin: "global",
@@ -528,7 +546,7 @@
     function prepareCatalogEdit(kind, original, edited) {
       const item = { ...(edited || {}) };
       const collection = canonicalKind(kind);
-      if (original?.catalogOrigin !== "global" || !collection)
+      if (!["global", "bundled"].includes(original?.catalogOrigin) || !collection)
         return { item };
       const originalKey = normalizeCatalogKey(
         collection,
@@ -551,7 +569,7 @@
       if (!state || typeof state !== "object") return state;
       const collection = canonicalKind(kind);
       const key = normalizeCatalogKey(collection, item?.catalogKey || item);
-      if (!collection || !key || item?.catalogOrigin !== "global") return state;
+      if (!collection || !key || !["global", "bundled"].includes(item?.catalogOrigin)) return state;
       // Global courses are canonical and must remain discoverable for every account.
       // Search-only courses are copied as user-owned rows when added, so they do not
       // need a global course tombstone either.
@@ -560,6 +578,31 @@
       const values = tombstoneSet(state.settings, collection);
       if (!values.includes(key)) values.push(key);
       return state;
+    }
+
+    async function readCatalogPages(client, table, columns, key) {
+      const rows = [];
+      const seen = new Set();
+      let expected;
+      do {
+        const { data, count, error } = await client.from(table)
+          .select(columns, { count: "exact" })
+          .order(key, { ascending: true })
+          .range(rows.length, rows.length + 499);
+        if (error || !Array.isArray(data) || !Number.isSafeInteger(count) ||
+            (expected !== undefined && expected !== count) ||
+            (!data.length && rows.length < count) || rows.length + data.length > count)
+          throw new Error("Could not load the global catalog.");
+        expected = count;
+        for (const row of data) {
+          if (!row[key] || seen.has(row[key])) throw new Error("Could not load the global catalog.");
+          seen.add(row[key]);
+          rows.push(row);
+        }
+      } while (rows.length < expected);
+      return rows.filter(row =>
+        !["SOP", "PHR"].includes(key === "id" ? row.id : row.department) &&
+        !(key === "code" && /^PHR\d/.test(row.code)));
     }
 
     async function fetchGlobalCatalog(client, { tables = {} } = {}) {
@@ -572,16 +615,8 @@
       };
       const result = await Promise.all(
         Object.entries(tableNames).map(async ([collection, table]) => {
-          const response = await client
-            .from(table)
-            .select(PUBLIC_COLUMNS[collection]);
-          if (response?.error) throw response.error;
-          return [
-            collection,
-            Array.isArray(response?.data)
-              ? response.data.map((row) => normalizeServerRow(collection, row))
-              : [],
-          ];
+          const rows = await readCatalogPages(client, table, PUBLIC_COLUMNS[collection], IDENTITY_FIELDS[collection]);
+          return [collection, rows.map(row => normalizeServerRow(collection, row))];
         }),
       );
       return Object.fromEntries(result);
