@@ -1,0 +1,289 @@
+main {
+  max-width: 1120px;
+  margin: 32px auto;
+  padding: 0 24px 48px;
+}
+.admin-brand strong,
+.admin-brand-mark {
+  font-family: "Space Grotesk", system-ui, sans-serif;
+}
+.split.admin {
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+}
+#proposal {
+  scroll-margin-top: 95px;
+}
+.dot {
+  position: relative;
+}
+.dot:hover::after,
+.dot:focus::after {
+  content: "Added by me";
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--surface);
+  padding: 6px 10px;
+  font-size: 0.8rem;
+  z-index: 3;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: clamp(1.45rem, 4vw, 2rem);
+  letter-spacing: -0.035em;
+}
+h2 {
+  font-size: 1.12rem;
+}
+h3 {
+  font-size: 1rem;
+}
+p,
+footer,
+small,
+#notice {
+  color: var(--muted);
+  line-height: 1.6;
+}
+p,
+footer,
+#notice {
+  font-size: 0.9rem;
+}
+#notice {
+  margin-top: 22px;
+}
+footer {
+  margin-top: 24px;
+}
+button,
+input,
+select {
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 0.9rem;
+  min-height: 42px;
+  max-width: 100%;
+}
+button {
+  font-weight: 600;
+}
+button:hover,
+button[aria-pressed="true"] {
+  color: var(--blue2);
+  border-color: var(--blue);
+  background: var(--surface2);
+}
+button.primary {
+  background: var(--blue);
+  color: var(--surface);
+  border-color: var(--blue);
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+.tools,
+.heading,
+.name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.heading {
+  justify-content: space-between;
+  margin: 10px 0 20px;
+}
+#search {
+  flex: 1 1 210px;
+  min-width: 0;
+}
+#filters {
+  margin-bottom: 18px;
+}
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(280px, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.panel,
+dialog {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 18px;
+  color: var(--ink);
+}
+.panel {
+  padding: 20px;
+  min-width: 0;
+}
+.stack,
+form,
+label,
+aside,
+.entry {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+label {
+  font-size: 0.85rem;
+  gap: 6px;
+  font-weight: 600;
+}
+.entry {
+  grid-template-columns: 82px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.92rem;
+}
+.entry:last-child {
+  border: 0;
+  padding-bottom: 0;
+}
+.entry > *,
+.name > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.code {
+  color: var(--blue2);
+  font-weight: 700;
+}
+.dot {
+  width: 9px;
+  height: 9px;
+  background: var(--blue);
+  border-radius: 50%;
+  display: inline-block;
+}
+.flag {
+  position: relative;
+  display: inline-flex;
+}
+.flag > button {
+  border: 0;
+  padding: 0;
+  min-height: 32px;
+  width: 32px;
+  font-size: 1.1rem;
+}
+.match {
+  color: var(--warning);
+}
+.conflict,
+#problem {
+  color: var(--danger);
+}
+.popup {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 172px;
+  z-index: 2;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--line);
+  background: var(--surface2);
+  padding: 12px;
+  border-radius: 12px;
+}
+.popup button {
+  margin-top: 8px;
+  color: var(--blue2);
+}
+dialog {
+  width: min(94vw, 540px);
+  padding: 22px;
+  max-height: 90svh;
+  box-shadow: var(--shadow);
+}
+dialog::backdrop {
+  background: #020b1cb8;
+}
+#problem:not(:empty) {
+  margin-top: 14px;
+}
+.compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.compare > div {
+  background: var(--surface2);
+  border-radius: 12px;
+  padding: 14px;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.compare p {
+  margin-top: 6px;
+}
+@media (max-width: 820px) {
+  .split,
+  .split.admin {
+    grid-template-columns: 1fr;
+  }
+  .admin-brand small {
+    display: block;
+  }
+  nav.tools {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  main {
+    padding: 0 14px;
+  }
+  .admin-header {
+    position: static;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .panel,
+  dialog {
+    padding: 14px;
+  }
+  .entry {
+    grid-template-columns: 66px 1fr;
+  }
+  .entry > .tools {
+    grid-column: 2;
+  }
+  .popup {
+    position: fixed;
+    bottom: 15px;
+    max-width: 85vw;
+  }
+}
+@media (max-width: 460px) {
+  .compare {
+    grid-template-columns: 1fr;
+  }
+  .tools {
+    gap: 7px;
+  }
+  button {
+    padding: 10px;
+    font-size: 0.85rem;
+  }
+}

@@ -53,6 +53,8 @@ Use nonproduction synthetic fixtures for destructive/negative write tests. Produ
 
 ## Failed and partial deployments
 
+For the scoped 2026-12-22 catalog data operation, see the [execution and recovery record](catalog-phase-01/REVIEW_DECISIONS.md). Scripts in supabase/operations are not replayable schema migrations. Never include local backup files in a deployment.
+
 - Stop dependent rollout after migration failure. Inspect transaction state and migration history; not every historical file is wrapped identically.
 - Preserve pending local tracker data and backups. Do not "repair sync" with blanket deletion or RLS disabling.
 - Frontend/Edge rollback is only safe if old code still matches the current schema and security expectations.

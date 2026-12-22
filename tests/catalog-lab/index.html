@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Catalog review · BRACU Course Tracker</title>
+    <link rel="icon" href="./icon.svg" />
+    <link rel="stylesheet" href="../../css/admin.css" />
+    <link rel="stylesheet" href="./lab.css" />
+    <script type="module" src="./lab.mjs"></script>
+  </head>
+  <body>
+    <header class="admin-header">
+      <div class="admin-brand">
+        <span class="admin-brand-mark">CT</span
+        ><span
+          ><strong>BRACU Course Tracker</strong
+          ><small>Catalog lab · Sample data only</small></span
+        >
+      </div>
+      <div class="tools">
+        <button id="theme">Light mode</button
+        ><button id="notifications">Notifications</button>
+      </div>
+    </header>
+    <main>
+      <nav aria-label="Workspace" class="tools">
+        <button data-tab="student">My catalog</button
+        ><button data-tab="admin">Admin review</button>
+        <button data-tab="log">Sync history</button
+        ><button data-tab="backup">Backup</button>
+      </nav>
+      <div id="notice" role="status"></div>
+      <div class="heading">
+        <h1 id="title">My catalog</h1>
+        <button id="refresh">Check for updates</button>
+      </div>
+      <div id="filters" class="tools">
+        <input
+          aria-label="Search"
+          placeholder="Search catalog…"
+          id="search"
+          type="search"
+        />
+        <select aria-label="Type" id="kind">
+          <option value="">All types</option>
+          <option value="faculty">Faculty</option>
+          <option value="course">Courses</option>
+          <option value="department">Departments</option>
+        </select>
+        <select aria-label="Source" id="source">
+          <option value="">All sources</option>
+          <option value="mine">My entries</option>
+          <option value="central">Central</option>
+          <option value="archived">Archived</option>
+        </select>
+        <button id="add" class="primary">+ Add entry</button>
+      </div>
+      <div id="view"></div>
+      <footer>
+        Simulation only · No changes to your account or the university catalog.
+        Reload to reset.
+      </footer>
+    </main>
+    <dialog id="modal" aria-labelledby="dialogHeading">
+      <div class="heading">
+        <h2 id="dialogHeading"></h2>
+        <button id="close" aria-label="Close">×</button>
+      </div>
+      <div id="body"></div>
+      <p id="problem" role="alert"></p>
+    </dialog>
+  </body>
+</html>
