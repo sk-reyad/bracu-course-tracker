@@ -78,6 +78,10 @@ Run each row with node --test followed by the listed tests/ filenames.
 
 ## Optional browser check
 
+For the separate [Phase 2.5 catalog preview](../tests/catalog-preview/index.html), run `node tests/catalog-preview/serve.cjs` and open [localhost:4178](http://127.0.0.1:4178/). In another terminal, with `playwright-core` resolvable and Edge installed (or `BROWSER_PATH` set), run `node tests/catalog-preview/browser.cjs`. This checks demo reconciliation, history, duplicate prevention, review decisions, simulated refresh, compact backup, keyboard, reduced motion and responsive geometry. It is outside the wildcard suite.
+
+The preview reuses the [Phase 02 model](../tests/catalog-lab/model.mjs) and the tracker/admin styles, with synthetic records only. No real auth, scheduling, cloud writes or production backups. Reload resets the session. Social image metadata is loopback-only; change the absolute URLs and review indexing policy before any public integration.
+
 degree-plan-browser.cjs requires an externally available Playwright installation and browser executable. Defaults are an Edge path on Windows and port 4176; override using environment variables. Two-terminal example after provisioning those prerequisites:
 
 ```powershell

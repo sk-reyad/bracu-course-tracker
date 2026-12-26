@@ -17,4 +17,6 @@ From the repository root run `node scripts/dev-server.js 4176` and open [the lab
 
 ## Limits
 
+For the separate Phase 2.5 design preview using this same model, see [preview and browser checks](../../docs/TESTING.md#optional-browser-check). The original lab remains available for comparison.
+
 In-memory identities, simulated revisions and a demo owner check are not access controls. A versioned snapshot source, verified crosswalk for legacy IDs, authenticated tenant isolation, full prerequisite/retake and cross-device tests, direct edit/reassignment UI, server-side validation, a reviewed schema rollout and explicit consent for individual migrations remain required. No API request, automated scrape, scheduler or live email constraint is enabled. Git rollback does not reverse database writes.
