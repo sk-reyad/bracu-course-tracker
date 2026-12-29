@@ -73,6 +73,8 @@ Support constructs its service client before branching, so every nonpublic branc
 
 ## Database and storage
 
+- Pending 028: active accounts can read only the version number on catalog_version and the added catalog record IDs. No client grants to catalog_internal. The invoker trigger needs service-role counter update and log insert for legacy service DML; this privileged role is trusted, not an independent tamper-proof audit boundary. Do not expose this schema or allow catalog TRUNCATE.
+
 [Data model](DATA_MODEL.md) owns the effective RLS/grant matrix. Important boundaries:
 - Own active tracker/history SELECT; writes only through owner-derived save RPC, not browser table CRUD.
 - Own pending/active photo-folder policies; bucket private. Private bucket does not prevent an authorized client from deliberately creating other access mechanisms; signed-URL behavior needs separate review.

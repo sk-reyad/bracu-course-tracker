@@ -13,7 +13,7 @@
 - Runtime is vanilla browser modules plus Supabase and Vercel middleware.
 - Degree Plan already exists; do not list category-based requirements as an entirely future feature.
 - Shared catalog and personal tracker are separate; state and SQL have distinct version mechanisms.
-- Current migration chain includes later hardening through 027; early CRUD policies do not describe current tracker writes.
+- Local chain includes hardening through 027 and staged catalog foundation 028; early CRUD policies do not describe current tracker writes.
 - Node suite and optional browser script are separate verification layers; [Testing](TESTING.md) owns commands.
 - docs/SETUP.md existed before this documentation system; its problem was stale instructions, not absence.
 

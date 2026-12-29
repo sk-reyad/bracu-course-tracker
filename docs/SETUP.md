@@ -43,7 +43,7 @@ Do not paste provider secrets into that file. Do not change runtime configuratio
 
 ## 3. Database and Storage
 
-List the entire [migration directory](../supabase/migrations) and inspect filename order. The current chain contains 27 migrations ending in 202609190027_restrict_postgres_default_truncate.sql. The [Data model](DATA_MODEL.md) summarizes the accumulated contracts; never apply just the old first-eight-file checklist.
+List the entire [migration directory](../supabase/migrations) and inspect filename order. The local chain contains 28 migrations ending in 202612260028_catalog_foundation.sql. 028 is pending hosted verification. The [Data model](DATA_MODEL.md) summarizes the accumulated contracts; never apply just the old first-eight-file checklist.
 
 For an operator-approved target, Supabase CLI commands are:
 

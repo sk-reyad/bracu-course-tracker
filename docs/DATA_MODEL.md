@@ -124,7 +124,9 @@ Shared additions ALM (ESS) and PSD (MPS) are recorded in [the additive faculty s
 
 ## Migration policy
 
-Filenames use a 12-digit ordered date/sequence prefix followed by a descriptive suffix and .sql. Current chain runs 001 through 027; always list the live directory before choosing the next filename. Foundational schema: 001–008; admin hardening/performance: 009–010; support: 011; access/rate/claim/copy hardening: 012–017; catalog: 018–021,023–025; revisioned tracker: 022; TRUNCATE hardening: 026–027.
+Filenames use a 12-digit ordered date/sequence prefix followed by a descriptive suffix and .sql. Local chain runs 001 through 028; always list the live directory before choosing the next filename. Foundational schema: 001–008; admin hardening/performance: 009–010; support: 011; access/rate/claim/copy hardening: 012–017; catalog: 018–021,023–025; revisioned tracker: 022; TRUNCATE hardening: 026–027.
+
+028 (staged) retains natural keys and adds immutable record_id UUIDs for updates, normalized nonempty faculty email uniqueness, transactional catalog_version and private catalog_internal runs, reviews and row changes. Delete/reinsert creates a new identity. No tracker migration; future archive links, review and notification state belong to the owner's revisioned tracker, not shared rows.
 
 026 revokes existing TRUNCATE on its explicit 12-table list only. 027 changes future public-table defaults for creator postgres only; it does not cover every creator or managed Storage schema.
 

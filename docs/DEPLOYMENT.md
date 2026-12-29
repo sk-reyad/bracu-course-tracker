@@ -60,6 +60,7 @@ For the scoped 2026-12-22 catalog data operation, see the [execution and recover
 - Frontend/Edge rollback is only safe if old code still matches the current schema and security expectations.
 - SQL has no universal down-migration mechanism. Prefer reviewed forward repair; data restoration needs an actual verified backup and scoped authorization.
 - 026/027 are privilege hardening: do not restore broad grants as an automatic rollback.
+- 028 is staged only. Require fresh verified schema and catalog recovery, a normalized email collision check, a staging clone rehearsal including grants, RLS and old RPCs, then explicit approval. Apply before enabling version reads. On failure roll back the open transaction; after commit disable new readers and use the compatible older client, retaining IDs/history. Repair forward with reviewed SQL; a Git rollback cannot restore database state.
 - Auth API changes and audit writes are not always one transaction; examine side effects before retrying a mutation.
 - Maintenance is not a database/API write lock. Keep server authorization and recovery access intact.
 - Never run project deletion, database reset or manual account-reset scripts as a routine release step.
