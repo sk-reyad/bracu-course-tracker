@@ -58,6 +58,7 @@ Files below are in [js/](../js). Change the owner rather than duplicating its lo
 | profile.js | Profile mapping/network/image handling; Auth + Storage + RPC | Canonical identity, avatar validation/compression/persistence; not direct unrestricted profile writes |
 | data.js | Bundled reference/sample state; degree-plan-data; storage/preview | Default courses, faculties, grades and settings; not live user records |
 | catalog.js | Normalization/merge/search/equivalence + catalog fetch; boot/app/admin | Shared catalog rules; no privileged client writes |
+| catalog-sync.js | [Staged foundation](CATALOG_FOUNDATION.md), not loaded by boot | Owner-scoped projection, version-gated refresh and historical pinning; no tracker writes |
 | storage.js | State migration/local persistence/backup; profile/catalog/default data | Keys, load resolution, compatibility; not DOM or service credentials |
 | preview.js | Sample state and mutation lockdown; default data/access/boot | Sanitization and read-only UX; no personal cloud loading |
 | gpa.js | Academic calculation; state/default data; app/roadmap | Attempt selection and GPA; no network |

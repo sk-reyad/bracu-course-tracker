@@ -39,6 +39,7 @@ All filenames below are relative to tests/.
 | security.test.js | CSP, policy/grant/RPC boundaries, safe errors and related negative paths |
 | password-policy.test.js | Shared/function password rules and parity |
 | catalog.test.js | Normalization, visibility, merging and admin catalog behavior |
+| catalog-foundation.test.js | [Phase 03-A](CATALOG_FOUNDATION.md): conflicts, stable selection, history, pagination and refresh lifecycle |
 | catalog-foundation-postgres.mjs / catalog-foundation-load.cjs | Optional isolated migration/restore rehearsal and Windows PostgreSQL contention test; not run by the wildcard suite |
 | catalog-review.test.js | Reviewed CSE fields, Pharmacy exclusions, paged reads, identity collisions and historical credits |
 | catalog-lab.test.js | [Offline Phase 02 lab](../tests/catalog-lab/README.md): synthetic reconciliation, identity, archive, version, notification and compact backup regression checks; optional PostgreSQL check separate |

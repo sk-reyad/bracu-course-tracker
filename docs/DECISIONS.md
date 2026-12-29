@@ -145,6 +145,8 @@ Catalog migration comments distinguish reference distribution from user state.
 
 Catalog deletion stops future distribution; preserve existing personal history.
 
+The [03-A foundation](CATALOG_FOUNDATION.md) projects separate central and owner inputs in memory. Keep natural keys for academic matching, immutable IDs for references and previously verified attempt values for history. A new central version does not authorize a tracker rewrite.
+
 ### Why this matters
 
 Reference edits must not become destructive student-data rewrites.

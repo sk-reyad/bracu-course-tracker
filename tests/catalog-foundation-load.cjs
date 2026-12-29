@@ -12,6 +12,10 @@ const { tmpdir } = require("node:os");
 const { resolve, join } = require("node:path");
 const { Pool } = require("pg");
 const bin = resolve(process.argv[2]);
+const extended = process.argv.includes("--extended");
+const clients = extended ? 64 : 32;
+const rounds = extended ? 1000 : 100;
+const writers = clients / 4;
 const scratch = mkdtempSync(join(tmpdir(), "bracu-local-load-"));
 const dir = join(scratch, "cluster");
 const password = randomBytes(32).toString("hex");
@@ -65,7 +69,7 @@ async function main() {
     database: "postgres",
     user: "lab",
     password,
-    max: 32,
+    max: clients,
     connectionTimeoutMillis: 10000,
   });
   try {
@@ -88,7 +92,7 @@ async function main() {
       ),
     );
     const race = await Promise.allSettled(
-      Array.from({ length: 32 }, (_, i) =>
+      Array.from({ length: clients }, (_, i) =>
         query(
           "insert into catalog_faculties(initial,email) values ('Z" +
             i +
@@ -105,10 +109,10 @@ async function main() {
     const elapsed = [],
       start = performance.now();
     await Promise.all(
-      Array.from({ length: 32 }, async (_, i) => {
-        for (let n = 0; n < 100; n++) {
+      Array.from({ length: clients }, async (_, i) => {
+        for (let n = 0; n < rounds; n++) {
           const t = performance.now();
-          if (i < 8)
+          if (i < writers)
             await query(
               "update catalog_courses set title='Change " +
                 n +
@@ -116,7 +120,16 @@ async function main() {
                 (i + 1) +
                 "'",
             );
-          else {
+          else if (extended && n % 20 === 0) {
+            const page = await pool.query(
+              "select code,title,record_id from catalog_courses order by code limit 500 offset $1",
+              [((i + n / 20) % 10) * 500],
+            );
+            assert.equal(
+              new Set(page.rows.map((row) => row.record_id)).size,
+              500,
+            );
+          } else {
             const result = await query(
               "select version,(select max(version) from catalog_internal.changes) as last from catalog_version",
             );
@@ -131,15 +144,19 @@ async function main() {
     const result = await query(
       "select version,(select count(*) from catalog_internal.changes) as logged from catalog_version",
     );
-    assert.deepEqual(result.rows, [{ version: "802", logged: "801" }]);
+    const writes = writers * rounds;
+    assert.deepEqual(result.rows, [
+      { version: String(writes + 2), logged: String(writes + 1) },
+    ]);
     console.log({
-      clients: 32,
+      clients,
       operations: elapsed.length,
       elapsedMs: Math.round(total),
-      p95ms: elapsed[3039].toFixed(2),
-      p99ms: elapsed[3167].toFixed(2),
-      writes: 800,
-      reads: 2400,
+      p95ms: elapsed[Math.ceil(elapsed.length * 0.95) - 1].toFixed(2),
+      p99ms: elapsed[Math.ceil(elapsed.length * 0.99) - 1].toFixed(2),
+      writes,
+      reads: elapsed.length - writes,
+      pageReads: extended ? ((clients - writers) * rounds) / 20 : 0,
       raceWinners: 1,
     });
   } finally {

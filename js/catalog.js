@@ -605,7 +605,7 @@
         !(key === "code" && /^PHR\d/.test(row.code)));
     }
 
-    async function fetchGlobalCatalog(client, { tables = {} } = {}) {
+    async function fetchGlobalCatalog(client, { tables = {}, includeRecordIds = false } = {}) {
       if (!client || typeof client.from !== "function")
         throw new Error("A Supabase client is required to read the catalog.");
       const tableNames = {
@@ -615,8 +615,14 @@
       };
       const result = await Promise.all(
         Object.entries(tableNames).map(async ([collection, table]) => {
-          const rows = await readCatalogPages(client, table, PUBLIC_COLUMNS[collection], IDENTITY_FIELDS[collection]);
-          return [collection, rows.map(row => normalizeServerRow(collection, row))];
+          const columns = PUBLIC_COLUMNS[collection] + (includeRecordIds ? ", record_id" : "");
+          const rows = await readCatalogPages(client, table, columns, IDENTITY_FIELDS[collection]);
+          return [collection, rows.map(row => {
+            if (!includeRecordIds) return normalizeServerRow(collection, row);
+            const { record_id, ...fields } = row;
+            if (!record_id) throw new Error("Missing catalog record ID.");
+            return { ...normalizeServerRow(collection, fields), recordId: record_id };
+          })];
         }),
       );
       return Object.fromEntries(result);

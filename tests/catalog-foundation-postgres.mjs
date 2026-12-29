@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import assert from "node:assert/strict";
+import sync from "../js/catalog-sync.js";
 const { PGlite } = await import(
   process.argv[2]
     ? pathToFileURL(resolve(process.argv[2]))
@@ -105,6 +106,57 @@ create table admin_audit_log(actor_id uuid,target_id uuid,action text,succeeded 
   await db.exec("set test.active='yes'");
   assert.equal(await version(), 1);
   await rows("select record_id from catalog_faculties");
+  // Exercise actual column grants and the engine together, without PostgREST.
+  const client = {
+    from(table) {
+      assert.ok(
+        [
+          "catalog_faculties",
+          "catalog_departments",
+          "catalog_courses",
+          "catalog_version",
+        ].includes(table),
+      );
+      return {
+        select(columns) {
+          assert.match(columns, /^[a-z_, ]+$/);
+          const select = "select " + columns + " from public." + table;
+          return {
+            single: async () => ({ data: (await rows(select))[0] }),
+            order: (key) => ({
+              range: async (start, end) => {
+                assert.ok(["code", "initial", "id"].includes(key));
+                const data = await rows(
+                  select + " order by " + key + " limit $1 offset $2",
+                  [end - start + 1, start],
+                );
+                const [{ n }] = await rows(
+                  "select count(*) n from public." + table,
+                );
+                return { data, count: Number(n) };
+              },
+            }),
+          };
+        },
+      };
+    },
+  };
+  let view;
+  const refresh = sync.createRefresh({
+    client,
+    context: () => ({ owner: "test", revision: 0 }),
+    publish: (next) => {
+      view = next;
+    },
+  });
+  await refresh.refresh();
+  const original = view.faculties.exact("XX01");
+  assert.ok(original.recordId);
+  assert.equal(view.faculties.exact("XX03"), null);
+  for (const kind of ["departments", "courses", "faculties"]) {
+    const [{ n }] = await rows("select count(*) n from public.catalog_" + kind);
+    assert.equal(view[kind].list.length, Number(n));
+  }
   for (const sql of [
     "select * from catalog_internal.changes",
     "select * from catalog_internal.reviews",
@@ -132,6 +184,11 @@ create table admin_audit_log(actor_id uuid,target_id uuid,action text,succeeded 
       await rows("select record_id from catalog_faculties where initial='XX03'")
     )[0].record_id;
   const id = await getId();
+  await db.exec("set role authenticated");
+  await refresh.refresh();
+  assert.equal(view.faculties.exact("XX03").recordId, id);
+  assert.equal(view.faculties.exact("XX01").recordId, original.recordId);
+  await db.exec("reset role");
   await db.exec(
     "update catalog_faculties set updated_at=now() where initial='XX03'",
   );
@@ -158,6 +215,11 @@ create table admin_audit_log(actor_id uuid,target_id uuid,action text,succeeded 
   assert.equal(await version(), 3);
   await db.exec("delete from catalog_faculties where initial='XX03'");
   assert.equal(await version(), 4);
+  await db.exec("set role authenticated");
+  await refresh.refresh();
+  assert.equal(view.faculties.exact("XX03"), null);
+  refresh.stop();
+  await db.exec("reset role");
   assert.deepEqual(
     (
       await rows(
